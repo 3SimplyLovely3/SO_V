@@ -253,9 +253,8 @@ svg{display:block;}
     </div>
     <div class="card">
       <div class="budbox">
-        <div class="herotop"><span class="lab">소비기록</span><span class="day" id="heroDay"></span></div>
+        <div class="herotop"><span class="lab">누적 소비금액</span><span class="day" id="heroDay"></span></div>
         <div class="num" id="heroNum">0<small>원</small></div>
-        <div class="sub" id="heroSub">아직 기록이 없어요</div>
         <div class="bud" id="budBox">
           <div class="track"><i class="fill" id="budFill" style="width:0%"></i></div>
           <div class="line"><span id="budLeft"></span><span id="budRight"></span></div>
@@ -574,9 +573,8 @@ svg{display:block;}
     var list = cycleEntries(cycleStart);
     var total = 0; list.forEach(function(e){ total += e.amt; });
 
-    $('#heroDay').textContent = cycleDayNo(cycleStart);
+    $('#heroDay').textContent = cycleDayNo(cycleStart) + '일차';
     $('#heroNum').innerHTML = fmt(total) + '<small>원</small>';
-    $('#heroSub').textContent = list.length ? list.length + '건 기록' : '아직 기록이 없어요';
 
     var budget = budgetOf(cycleStart);
     $('#budFill').style.width = Math.min(100, total / budget * 100).toFixed(1) + '%';
