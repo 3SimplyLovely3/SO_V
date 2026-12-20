@@ -53,20 +53,19 @@ svg{display:block;}
 
 .card{background:var(--card); border-radius:20px; padding:18px;}
 
-/* hero */
-.hero{
-  background:#14181F url(hero.jpg) center / cover no-repeat;
-  color:#fff; border-radius:20px; padding:18px 18px 16px; overflow:hidden;
-}
-.hero .lab{font-size:13px; font-weight:500; color:rgb(255 255 255 / .72);}
-.hero .num{font-size:34px; font-weight:700; line-height:1.15; letter-spacing:-.02em; margin-top:6px;}
-.hero .num small{font-size:20px; font-weight:600; margin-left:3px; color:rgb(255 255 255 / .8);}
-.hero .sub{font-size:13px; color:rgb(255 255 255 / .72); margin-top:2px;}
+/* budget box */
+.budbox{background:var(--fill); border-radius:12px; padding:16px;}
+.herotop{display:flex; justify-content:space-between; align-items:baseline; gap:10px;}
+.budbox .lab{font-size:13px; font-weight:500; color:var(--quiet);}
+.budbox .day{font-size:13px; font-weight:600; color:var(--quiet);}
+.budbox .num{font-size:34px; font-weight:700; line-height:1.15; letter-spacing:-.02em; margin-top:6px;}
+.budbox .num small{font-size:20px; font-weight:600; margin-left:3px; color:var(--quiet);}
+.budbox .sub{font-size:13px; color:var(--quiet); margin-top:2px;}
 .bud{margin-top:14px;}
-.bud .track{height:6px; border-radius:999px; background:rgb(255 255 255 / .2); overflow:hidden;}
-.bud .fill{display:block; height:100%; background:#fff; border-radius:999px;}
-.bud .line{display:flex; justify-content:space-between; gap:10px; font-size:12px; color:rgb(255 255 255 / .72); margin-top:6px;}
-.setbud{height:44px; margin-top:12px; padding:0 14px; border:0; border-radius:999px; background:rgb(255 255 255 / .12); color:#fff; font-size:13px; font-weight:500; cursor:pointer; transition:transform .12s ease-out;}
+.bud .track{height:6px; border-radius:999px; background:color-mix(in srgb, var(--text) 12%, transparent); overflow:hidden;}
+.bud .fill{display:block; height:100%; background:var(--key); border-radius:999px;}
+.bud .line{display:flex; justify-content:space-between; gap:10px; font-size:12px; color:var(--quiet); margin-top:6px;}
+.setbud{height:44px; margin-top:12px; padding:0 14px; border:0; border-radius:999px; background:var(--card); color:var(--text); font-size:13px; font-weight:600; cursor:pointer; transition:transform .12s ease-out;}
 .setbud:active{transform:scale(.97);}
 
 /* calendar */
@@ -133,6 +132,14 @@ svg{display:block;}
 .crow.zero .dot{opacity:.35;}
 .crow.zero .amt{color:var(--quiet); font-weight:500;}
 .crow.zero .fill{display:none;}
+
+/* pie */
+.pie{width:190px; height:190px; border-radius:50%; margin:12px auto 10px; background:var(--fill);}
+.lrow{display:flex; align-items:center; gap:8px; padding:7px 0; font-size:14px;}
+.lrow .dot{width:8px; height:8px; border-radius:50%; background:var(--c); flex:none;}
+.lrow .nm{flex:1; min-width:0; font-weight:500;}
+.lrow .lp{font-weight:600;}
+.lrow .la{color:var(--quiet); font-size:13px; width:84px; text-align:right;}
 
 /* list */
 .dayhead{display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:13px; color:var(--quiet); font-weight:600; margin:14px 0 2px;}
@@ -225,19 +232,26 @@ svg{display:block;}
       <h1 class="cycTitle">12.21 – 1.20</h1>
       <button class="iconbtn nextBtn" type="button" aria-label="다음 기간"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="hero">
-      <div class="lab" id="heroLab">이번 기간 쓴 돈</div>
-      <div class="num" id="heroNum">0<small>원</small></div>
-      <div class="sub" id="heroSub">아직 기록이 없어요</div>
-      <div class="bud" id="budBox" hidden>
-        <div class="track"><i class="fill" id="budFill" style="width:0%"></i></div>
-        <div class="line"><span id="budLeft"></span><span id="budRight"></span></div>
+    <div class="card">
+      <div class="budbox">
+        <div class="herotop"><span class="lab">소비기록</span><span class="day" id="heroDay"></span></div>
+        <div class="num" id="heroNum">0<small>원</small></div>
+        <div class="sub" id="heroSub">아직 기록이 없어요</div>
+        <div class="bud" id="budBox">
+          <div class="track"><i class="fill" id="budFill" style="width:0%"></i></div>
+          <div class="line"><span id="budLeft"></span><span id="budRight"></span></div>
+        </div>
+        <button class="setbud" id="setBudBtn" type="button">예산 수정</button>
       </div>
-      <button class="setbud" id="setBudBtn" type="button">예산 수정</button>
     </div>
     <div class="card" id="statsCard">
       <div class="sechead">분류별 누적금액</div>
       <div id="catRows"></div>
+    </div>
+    <div class="card">
+      <div class="sechead">카테고리별 비중</div>
+      <div class="pie" id="pie"></div>
+      <div id="pieLegend"></div>
     </div>
   </section>
 </main>
@@ -506,33 +520,68 @@ svg{display:block;}
   }
 
   // ---- stats ----
+  function cycleLen(cs){
+    var s = cs.split('-').map(Number);
+    var start = new Date(s[0], s[1]-1, s[2]);
+    var e = cycleEndOf(cs).split('-').map(Number);
+    var end = new Date(e[0], e[1]-1, e[2]);
+    return Math.round((end - start) / 86400000) + 1;
+  }
+  function cycleDayNo(cs){
+    var len = cycleLen(cs);
+    var s = cs.split('-').map(Number);
+    var start = new Date(s[0], s[1]-1, s[2]);
+    var endS = cycleEndOf(cs);
+    if (todayS < cs) return '0/' + len;
+    if (todayS > endS) return len + '/' + len;
+    var t = new Date(); t.setHours(0,0,0,0);
+    var d = Math.round((t - start) / 86400000) + 1;
+    return d + '/' + len;
+  }
+  function budgetPct(amt, budget){
+    var v = amt / budget * 100;
+    var r = (v >= 10) ? Math.round(v) : (Math.round(v * 10) / 10);
+    return r + '%';
+  }
+
   function renderStats(){
-    var t = new Date();
-    var curCycle = cycleStartOf(todayS);
-    var isCur = (cycleStart === curCycle);
     var list = cycleEntries(cycleStart);
     var total = 0; list.forEach(function(e){ total += e.amt; });
 
-    $('#heroLab').textContent = cycleLabel(cycleStart) + ' 쓴 돈';
+    $('#heroDay').textContent = cycleDayNo(cycleStart);
     $('#heroNum').innerHTML = fmt(total) + '<small>원</small>';
     $('#heroSub').textContent = list.length ? list.length + '건 기록' : '아직 기록이 없어요';
 
     var budget = budgetOf(cycleStart);
-    $('#budBox').hidden = false;
     $('#budFill').style.width = Math.min(100, total / budget * 100).toFixed(1) + '%';
     $('#budLeft').textContent = '예산 ' + fmt(budget) + '원';
     $('#budRight').textContent = total <= budget ? ('남은 ' + fmt(budget - total) + '원') : (fmt(total - budget) + '원 초과');
-    $('#setBudBtn').textContent = '예산 수정';
 
     var byCat = {};
     list.forEach(function(e){ var c = catOf(e.cat).id; byCat[c] = (byCat[c] || 0) + e.amt; });
     $('#catRows').innerHTML = CATS.map(function(c){
       var amt = byCat[c.id] || 0;
-      var pct = total ? (amt / total * 100) : 0;
+      var bp = amt / budget * 100;
       return '<div class="crow'+(amt ? '' : ' zero')+'"><div class="nm"><i class="dot" style="--c:'+c.color+'"></i>'+esc(c.name)+'</div>' +
-             '<div class="track"><i class="fill" style="--c:'+c.color+';width:'+pct.toFixed(1)+'%"></i></div>' +
-             '<div class="amt">'+fmt(amt)+'원'+(amt ? '<span class="pct">'+Math.round(pct)+'%</span>' : '')+'</div></div>';
+             '<div class="track"><i class="fill" style="--c:'+c.color+';width:'+Math.min(100, bp).toFixed(1)+'%"></i></div>' +
+             '<div class="amt">'+fmt(amt)+'원'+(amt ? '<span class="pct">'+budgetPct(amt, budget)+'</span>' : '')+'</div></div>';
     }).join('');
+
+    var stops = []; var acc = 0;
+    CATS.forEach(function(c){
+      var amt = byCat[c.id] || 0;
+      if (!amt) return;
+      var from = acc / total * 360; acc += amt; var to = acc / total * 360;
+      stops.push(c.color + ' ' + from.toFixed(2) + 'deg ' + to.toFixed(2) + 'deg');
+    });
+    $('#pie').style.background = stops.length ? 'conic-gradient(' + stops.join(',') + ')' : '';
+
+    var lg = CATS.filter(function(c){ return byCat[c.id]; }).map(function(c){
+      var amt = byCat[c.id];
+      var pct = total ? Math.round(amt / total * 1000) / 10 : 0;
+      return '<div class="lrow"><i class="dot" style="--c:'+c.color+'"></i><span class="nm">'+esc(c.name)+'</span><span class="lp">'+pct+'%</span><span class="la">'+fmt(amt)+'원</span></div>';
+    }).join('');
+    $('#pieLegend').innerHTML = lg || '<div class="empty small">이 기간에는 기록이 없어요.</div>';
   }
 
   function renderAll(){
