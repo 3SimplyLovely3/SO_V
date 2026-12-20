@@ -95,17 +95,19 @@ svg{display:block;}
 .amtbox span{font-size:15px; font-weight:600; color:var(--quiet);}
 .amtbox:focus-within{box-shadow:0 0 0 2px var(--key);}
 
-.chips{display:flex; gap:8px; overflow-x:auto; padding:12px 0 2px; scrollbar-width:none; min-width:0;}
-.chips::-webkit-scrollbar{display:none;}
-.chip{flex:none; display:inline-flex; align-items:center; gap:6px; height:44px; padding:0 14px; border:0; border-radius:999px; background:var(--fill); color:var(--text); font-size:14px; font-weight:500; cursor:pointer; transition:transform .12s ease-out, background-color .15s ease-out, color .15s ease-out;}
+.chips{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; padding:12px 0 2px;}
+.chip{display:flex; align-items:center; justify-content:center; gap:4px; height:44px; padding:0 2px; border:0; border-radius:12px; background:var(--fill); color:var(--text); font-size:13px; font-weight:500; white-space:nowrap; cursor:pointer; transition:transform .12s ease-out, background-color .15s ease-out, color .15s ease-out;}
 .chip:active{transform:scale(.97);}
-.chip .dot{width:8px; height:8px; border-radius:50%; background:var(--c);}
+.chip .dot{width:7px; height:7px; border-radius:50%; background:var(--c); flex:none;}
 .chip[aria-pressed="true"]{background:var(--key); color:var(--on-key);}
 
 .field{width:100%; height:48px; border:0; outline:none; border-radius:12px; background:var(--fill); color:var(--text); font:inherit; font-size:15px; padding:0 14px; appearance:none; -webkit-appearance:none;}
 .field::placeholder{color:var(--faint);}
 .field:focus{box-shadow:0 0 0 2px var(--key);}
 .memo{margin-top:10px;}
+.mt8{margin-top:8px;}
+.flabel + .field{margin-top:8px;}
+.labelgap{margin-top:14px;}
 .addrow{display:flex; gap:8px; margin-top:10px;}
 .addrow input{flex:1; min-width:0;}
 .addrow .btn{flex:none; width:92px;}
@@ -127,6 +129,9 @@ svg{display:block;}
 .crow .fill{display:block; height:100%; border-radius:999px; background:var(--c);}
 .crow .amt{font-size:14px; font-weight:600; white-space:nowrap;}
 .crow .pct{font-size:12px; font-weight:400; color:var(--quiet); margin-left:5px;}
+.crow.zero .dot{opacity:.35;}
+.crow.zero .amt{color:var(--quiet); font-weight:500;}
+.crow.zero .fill{display:none;}
 
 /* list */
 .dayhead{display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:13px; color:var(--quiet); font-weight:600; margin:14px 0 2px;}
@@ -170,7 +175,7 @@ svg{display:block;}
 <body>
 <main>
   <!-- 달력 -->
-  <section class="view" id="view-cal">
+  <section class="view" id="view-cal" hidden>
     <div class="top">
       <button class="iconbtn prevBtn" type="button" aria-label="이전 기간"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h1 class="cycTitle">12.21 – 1.20</h1>
@@ -178,7 +183,7 @@ svg{display:block;}
     </div>
     <div class="card calcard">
       <div class="wdrow">
-        <span class="wd sun">일</span><span class="wd">월</span><span class="wd">화</span><span class="wd">수</span><span class="wd">목</span><span class="wd">금</span><span class="wd sat">토</span>
+        <span class="wd">월</span><span class="wd">화</span><span class="wd">수</span><span class="wd">목</span><span class="wd">금</span><span class="wd sat">토</span><span class="wd sun">일</span>
       </div>
       <div class="days" id="calGrid"></div>
     </div>
@@ -190,20 +195,19 @@ svg{display:block;}
   </section>
 
   <!-- 기록 -->
-  <section class="view" id="view-add" hidden>
+  <section class="view" id="view-add">
     <div class="top center"><h1>기록</h1></div>
     <div class="card">
-      <label class="flabel" for="amt">얼마 썼어요?</label>
+      <label class="flabel" for="date">날짜</label>
+      <input class="field" id="date" type="date" aria-label="날짜">
+      <label class="flabel labelgap" for="amt">금액</label>
       <div class="amtbox">
-        <input id="amt" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="쓴 금액">
+        <input id="amt" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="금액">
         <span>원</span>
       </div>
       <div class="chips" id="chips" role="group" aria-label="분류"></div>
-      <input class="field memo" id="memo" autocomplete="off" placeholder="어디에 썼는지 (선택)">
-      <div class="addrow">
-        <input class="field" id="date" type="date" aria-label="날짜">
-        <button class="btn key" id="addBtn" type="button" disabled>기록</button>
-      </div>
+      <input class="field memo" id="memo" autocomplete="off" placeholder="상세 내용 (선택)">
+      <button class="btn key wide" id="addBtn" type="button" disabled>기록</button>
     </div>
     <div class="card">
       <div class="sechead">최근 기록</div>
@@ -226,10 +230,10 @@ svg{display:block;}
         <div class="track"><i class="fill" id="budFill" style="width:0%"></i></div>
         <div class="line"><span id="budLeft"></span><span id="budRight"></span></div>
       </div>
-      <button class="setbud" id="setBudBtn" type="button">예산 고치기</button>
+      <button class="setbud" id="setBudBtn" type="button">예산 수정</button>
     </div>
     <div class="card" id="statsCard">
-      <div class="sechead">분류별 지출</div>
+      <div class="sechead">분류별 누적금액</div>
       <div id="catRows"></div>
     </div>
   </section>
@@ -237,11 +241,11 @@ svg{display:block;}
 
 <nav class="tabbar" aria-label="화면 이동">
   <div class="inner">
-    <button class="tab on" type="button" data-tab="cal" aria-current="page">
+    <button class="tab" type="button" data-tab="cal">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
       달력
     </button>
-    <button class="tab" type="button" data-tab="add">
+    <button class="tab on" type="button" data-tab="add" aria-current="page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg>
       기록
     </button>
@@ -264,7 +268,7 @@ svg{display:block;}
     <span>원</span>
   </div>
   <div class="chips" id="eChips" role="group" aria-label="분류"></div>
-  <input class="field memo" id="eMemo" autocomplete="off" placeholder="어디에 썼는지 (선택)">
+  <input class="field memo" id="eMemo" autocomplete="off" placeholder="상세 내용 (선택)">
   <div style="margin-top:10px"><input class="field" id="eDate" type="date" aria-label="날짜"></div>
   <div class="actions">
     <button class="btn ghost danger" id="delBtn" type="button">삭제</button>
@@ -369,7 +373,7 @@ svg{display:block;}
   var cycleStart = cycleStartOf(todayS);
   var selectedDay = todayS;
   var entries = [];
-  var activeTab = 'cal';
+  var activeTab = 'add';
   var editingId = null, editCat = 'etc';
   var selectedCat = localStorage.getItem('pref:cat2') || 'etc';
   if (!CATS.some(function(c){ return c.id===selectedCat; })) selectedCat = 'etc';
@@ -455,7 +459,7 @@ svg{display:block;}
     var cur = new Date(p[0], p[1]-1, p[2]);
     var endS = cycleEndOf(cycleStart);
     var html = '';
-    var lead = cur.getDay();
+    var lead = (cur.getDay() + 6) % 7;
     for (var i=0;i<lead;i++) html += '<div class="day blank"></div>';
     while (ymd(cur) <= endS){
       var ds = ymd(cur), dow = cur.getDay();
@@ -514,23 +518,17 @@ svg{display:block;}
     $('#budFill').style.width = Math.min(100, total / budget * 100).toFixed(1) + '%';
     $('#budLeft').textContent = '예산 ' + fmt(budget) + '원';
     $('#budRight').textContent = total <= budget ? ('남은 ' + fmt(budget - total) + '원') : (fmt(total - budget) + '원 초과');
-    $('#setBudBtn').textContent = '예산 고치기';
+    $('#setBudBtn').textContent = '예산 수정';
 
     var byCat = {};
     list.forEach(function(e){ var c = catOf(e.cat).id; byCat[c] = (byCat[c] || 0) + e.amt; });
-    var rows = [];
-    CATS.forEach(function(c){ if (byCat[c.id]) rows.push([c.id, byCat[c.id]]); });
-    if (rows.length){
-      $('#catRows').innerHTML = rows.map(function(r){
-        var c = catOf(r[0]), amt = r[1];
-        var pct = total ? (amt / total * 100) : 0;
-        return '<div class="crow"><div class="nm"><i class="dot" style="--c:'+c.color+'"></i>'+esc(c.name)+'</div>' +
-               '<div class="track"><i class="fill" style="--c:'+c.color+';width:'+pct.toFixed(1)+'%"></i></div>' +
-               '<div class="amt">'+fmt(amt)+'원<span class="pct">'+Math.round(pct)+'%</span></div></div>';
-      }).join('');
-    } else {
-      $('#catRows').innerHTML = '<div class="empty small">이 기간에는 기록이 없어요.</div>';
-    }
+    $('#catRows').innerHTML = CATS.map(function(c){
+      var amt = byCat[c.id] || 0;
+      var pct = total ? (amt / total * 100) : 0;
+      return '<div class="crow'+(amt ? '' : ' zero')+'"><div class="nm"><i class="dot" style="--c:'+c.color+'"></i>'+esc(c.name)+'</div>' +
+             '<div class="track"><i class="fill" style="--c:'+c.color+';width:'+pct.toFixed(1)+'%"></i></div>' +
+             '<div class="amt">'+fmt(amt)+'원'+(amt ? '<span class="pct">'+Math.round(pct)+'%</span>' : '')+'</div></div>';
+    }).join('');
   }
 
   function renderAll(){
