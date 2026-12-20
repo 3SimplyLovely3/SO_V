@@ -294,23 +294,24 @@ svg{display:block;}
   'use strict';
 
   var CATS = [
-    { id:'breakfast', name:'아침',     color:'#F0A93B' },
-    { id:'lunch',     name:'점심',     color:'#E07A3F' },
-    { id:'dinner',    name:'저녁',     color:'#C4544E' },
     { id:'health',    name:'건강',     color:'#5BAA7A' },
-    { id:'culture',   name:'문화생활', color:'#7B6FD9' },
-    { id:'shop',      name:'쇼핑',     color:'#C563B3' },
-    { id:'sub',       name:'구독',     color:'#4A82D9' },
     { id:'fixed',     name:'고정비',   color:'#3F8E9E' },
+    { id:'sub',       name:'구독',     color:'#4A82D9' },
+    { id:'etc',       name:'기타',     color:'#8A9099' },
+    { id:'culture',   name:'문화생활', color:'#7B6FD9' },
     { id:'gift',      name:'선물',     color:'#D96A9B' },
-    { id:'cvs',       name:'편의점',   color:'#A08A4A' },
-    { id:'etc',       name:'기타',     color:'#8A9099' }
+    { id:'shop',      name:'쇼핑',     color:'#C563B3' },
+    { id:'breakfast', name:'아침',     color:'#F0A93B' },
+    { id:'dinner',    name:'저녁',     color:'#C4544E' },
+    { id:'lunch',     name:'점심',     color:'#E07A3F' },
+    { id:'cvs',       name:'편의점',   color:'#A08A4A' }
   ];
   var DEFAULT_BUDGET = 1000000;
 
   function catOf(id){
     for (var i=0;i<CATS.length;i++) if (CATS[i].id===id) return CATS[i];
-    return CATS[CATS.length-1];
+    for (var j=0;j<CATS.length;j++) if (CATS[j].id==='etc') return CATS[j];
+    return CATS[0];
   }
   function $(s){ return document.querySelector(s); }
   function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
@@ -517,7 +518,8 @@ svg{display:block;}
 
     var byCat = {};
     list.forEach(function(e){ var c = catOf(e.cat).id; byCat[c] = (byCat[c] || 0) + e.amt; });
-    var rows = Object.keys(byCat).map(function(k){ return [k, byCat[k]]; }).sort(function(a,b){ return b[1]-a[1]; });
+    var rows = [];
+    CATS.forEach(function(c){ if (byCat[c.id]) rows.push([c.id, byCat[c.id]]); });
     if (rows.length){
       $('#catRows').innerHTML = rows.map(function(r){
         var c = catOf(r[0]), amt = r[1];
