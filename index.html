@@ -13,6 +13,12 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
+@font-face{
+  font-family:'HsSantoki20';
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2405@1.0/HSSanTokki20-Regular.woff2') format('woff2');
+  font-weight:normal;
+  font-display:swap;
+}
 :root{
   --ground:#F6F7F9; --card:#FFFFFF; --fill:#F3F4F6;
   --text:#111214; --quiet:#6B7078; --faint:#9AA0A8;
@@ -151,7 +157,7 @@ svg{display:block;}
 /* compact input view so everything fits on one screen without scrolling */
 #view-add{gap:10px;}
 #view-add .top{padding:0;}
-#view-add .top h1{font-size:16px;}
+#view-add .top h1{font-family:'HsSantoki20',sans-serif; font-size:21px; font-weight:400; letter-spacing:.02em;}
 #view-add .card{padding:14px 16px;}
 #view-add .flabel{font-size:12px;}
 #view-add .flabel + .field{margin-top:4px;}
@@ -259,7 +265,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
 
   <!-- 입력 -->
   <section class="view" id="view-add">
-    <div class="top center"><h1>입력</h1></div>
+    <div class="top center"><h1>오늘의 소비기록</h1></div>
     <div class="card">
       <label class="flabel" for="date">날짜</label>
       <div class="datebox">
