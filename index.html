@@ -43,6 +43,7 @@ main{
   overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch;
   overscroll-behavior-x:none; touch-action:pan-y;
 }
+main.no-scroll{overflow-y:hidden; padding-bottom:10px; touch-action:none;}
 .view{display:flex; flex-direction:column; gap:12px; width:100%; min-width:0;}
 button{font:inherit; color:inherit;}
 svg{display:block;}
@@ -231,7 +232,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
 </style>
 </head>
 <body>
-<main>
+<main class="no-scroll">
   <!-- 달력 -->
   <section class="view" id="view-cal" hidden>
     <div class="top">
@@ -720,6 +721,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
       b.classList.toggle('on', on);
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
+    document.querySelector('main').classList.toggle('no-scroll', name === 'add');
     document.querySelector('main').scrollTop = 0;
   }
   Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
