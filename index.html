@@ -99,14 +99,27 @@ svg{display:block;}
 .amtbox span{font-size:15px; font-weight:600; color:var(--quiet);}
 .amtbox:focus-within{box-shadow:0 0 0 2px var(--key);}
 
-.chips{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; padding:12px 0 2px;}
-.chip{display:flex; align-items:center; justify-content:center; gap:4px; height:44px; padding:0 2px; border:0; border-radius:12px; background:var(--fill); color:var(--text); font-size:13px; font-weight:500; white-space:nowrap; cursor:pointer; transition:transform .12s ease-out, background-color .15s ease-out, color .15s ease-out;}
+.chips{
+  display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:0; padding:0; margin-top:8px;
+  border:1px solid color-mix(in srgb, var(--text) 14%, transparent); border-radius:12px; overflow:hidden; background:var(--card);
+}
+.chip{
+  display:flex; align-items:center; justify-content:center; gap:3px; height:42px; padding:0 2px; border:0; border-radius:0;
+  background:var(--card); color:var(--text); font-size:12px; font-weight:500; white-space:nowrap; cursor:pointer;
+  border-right:1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  border-bottom:1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  transition:transform .12s ease-out, background-color .15s ease-out, color .15s ease-out;
+}
 .chip:active{transform:scale(.97);}
-.chip .dot{width:7px; height:7px; border-radius:50%; background:var(--c); flex:none;}
-.chip[aria-pressed="true"]{background:color-mix(in srgb, var(--c, #888) 35%, var(--card)); color:color-mix(in srgb, var(--c, #888) 62%, var(--text));}
+.chip .dot{width:6px; height:6px; border-radius:50%; background:var(--c); flex:none;}
+#chips .chip:nth-child(5n), #eChips .chip:nth-child(5n){border-right:0;}
+#chips .chip:nth-child(n+11), #eChips .chip:nth-child(n+11){border-bottom:0;}
+.chip[aria-pressed="true"]{background:color-mix(in srgb, var(--c, #888) 22%, var(--card)); color:color-mix(in srgb, var(--c, #888) 68%, var(--text)); font-weight:700;}
 .chip[aria-pressed="true"] .dot{outline:2px solid var(--card); outline-offset:1px;}
-.paychips{grid-template-columns:repeat(3, minmax(0,1fr));}
-.paychip[aria-pressed="true"]{background:color-mix(in srgb, var(--key) 12%, var(--card)); color:var(--text); font-weight:700; box-shadow:inset 0 0 0 1.5px var(--key);}
+.paychips{grid-template-columns:repeat(4, minmax(0,1fr));}
+.paychips .chip:nth-child(4n){border-right:0;}
+.paychips .chip:nth-child(n+5){border-bottom:0;}
+.paychip[aria-pressed="true"]{background:color-mix(in srgb, var(--key) 10%, var(--card)); color:var(--text); font-weight:700; box-shadow:none;}
 
 .field{width:100%; min-width:0; max-width:100%; height:48px; border:0; outline:none; border-radius:12px; background:var(--fill); color:var(--text); font:inherit; font-size:16px; padding:0 14px; appearance:none; -webkit-appearance:none;}
 .field::placeholder{color:var(--faint);}
@@ -357,22 +370,27 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
 
   var CATS = [
     { id:'health',    name:'건강',     color:'#5BAA7A' },
+    { id:'event',     name:'경조사',   color:'#607D8B' },
     { id:'fixed',     name:'고정비',   color:'#3F8E9E' },
     { id:'sub',       name:'구독',     color:'#4A82D9' },
     { id:'mart',      name:'마트',     color:'#FFD60A' },
     { id:'culture',   name:'문화생활', color:'#7B6FD9' },
+    { id:'living',    name:'생활용품', color:'#20B2AA' },
     { id:'gift',      name:'선물',     color:'#D96A9B' },
     { id:'shop',      name:'쇼핑',     color:'#283593' },
     { id:'breakfast', name:'아침',     color:'#F0A93B' },
+    { id:'meetup',    name:'약속',     color:'#84CC16' },
     { id:'dinner',    name:'저녁',     color:'#C4544E' },
     { id:'lunch',     name:'점심',     color:'#E07A3F' },
     { id:'cvs',       name:'편의점',   color:'#A08A4A' },
     { id:'etc',       name:'기타',     color:'#8A9099' }
   ];
   var PAYS = [
+    { id:'galleria',      name:'갤러리아' },
     { id:'transfer',      name:'계좌이체' },
     { id:'shinhan_check', name:'신한체카' },
     { id:'shinhan_card',  name:'신한카드' },
+    { id:'zeropay',       name:'제로페이' },
     { id:'kakao_check',   name:'카카오체카' },
     { id:'cash',          name:'현금' },
     { id:'hyundai_card',  name:'현대카드' }
