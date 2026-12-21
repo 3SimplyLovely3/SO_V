@@ -797,7 +797,12 @@ html.in-browser .tabbar{padding-bottom:calc(62px + env(safe-area-inset-bottom));
   updateAddBtn();
 
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+    navigator.serviceWorker.getRegistrations().then(function(regs){
+      regs.forEach(function(r){ r.unregister(); });
+    }).catch(function(){});
+  }
+  if ('caches' in window) {
+    caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); }).catch(function(){});
   }
 })();
 </script>
