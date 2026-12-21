@@ -166,6 +166,10 @@ svg{display:block;}
 
 /* stats */
 .sechead{font-size:13px; color:var(--quiet); font-weight:600; margin:0 0 6px;}
+.stathead{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;}
+.seg{display:flex; background:var(--fill); border-radius:10px; padding:2px; gap:2px;}
+.segbtn{border:0; background:transparent; color:var(--quiet); font-size:12px; font-weight:600; padding:5px 10px; border-radius:8px; cursor:pointer; transition:background-color .15s ease-out, color .15s ease-out;}
+.segbtn.on{background:var(--card); color:var(--text); font-weight:700; box-shadow:0 1px 2px rgb(0 0 0 / .08);}
 .crow{display:grid; grid-template-columns:92px minmax(0,1fr) auto; align-items:center; gap:10px; padding:9px 0;}
 .crow .nm{display:flex; align-items:center; gap:7px; font-size:14px; font-weight:500; white-space:nowrap;}
 .crow .dot{width:8px; height:8px; border-radius:50%; background:var(--c); flex:none;}
@@ -317,7 +321,13 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
       </div>
     </div>
     <div class="card" id="statsCard">
-      <div class="sechead">분류별 누적금액</div>
+      <div class="stathead">
+        <div class="sechead" id="statsTitle" style="margin:0;">분류별 누적금액</div>
+        <div class="seg" role="group" aria-label="통계 기준">
+          <button class="segbtn on" type="button" data-mode="cat">카테고리</button>
+          <button class="segbtn" type="button" data-mode="pay">결제수단</button>
+        </div>
+      </div>
       <div id="catRows"></div>
     </div>
     <div class="card">
@@ -489,6 +499,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
   var selectedDay = todayS;
   var entries = [];
   var activeTab = 'add';
+  var statsMode = 'cat';
   var editingId = null, editCat = 'etc', editPay = PAYS[0].id;
   function updateDateText(){
     var s = dateInput.value || todayS;
@@ -678,13 +689,28 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
 
     var byCat = {};
     list.forEach(function(e){ var c = catOf(e.cat).id; byCat[c] = (byCat[c] || 0) + e.amt; });
-    $('#catRows').innerHTML = CATS.map(function(c){
-      var amt = byCat[c.id] || 0;
-      var bp = amt / budget * 100;
-      return '<div class="crow'+(amt ? '' : ' zero')+'"><div class="nm"><i class="dot" style="--c:'+c.color+'"></i>'+esc(c.name)+'</div>' +
-             '<div class="track"><i class="fill" style="--c:'+c.color+';width:'+Math.min(100, bp).toFixed(1)+'%"></i></div>' +
-             '<div class="amt">'+fmt(amt)+'원'+(amt ? '<span class="pct">'+budgetPct(amt, budget)+'</span>' : '')+'</div></div>';
-    }).join('');
+    if (statsMode === 'cat'){
+      $('#statsTitle').textContent = '분류별 누적금액';
+      $('#catRows').innerHTML = CATS.map(function(c){
+        var amt = byCat[c.id] || 0;
+        var bp = amt / budget * 100;
+        return '<div class="crow'+(amt ? '' : ' zero')+'"><div class="nm"><i class="dot" style="--c:'+c.color+'"></i>'+esc(c.name)+'</div>' +
+               '<div class="track"><i class="fill" style="--c:'+c.color+';width:'+Math.min(100, bp).toFixed(1)+'%"></i></div>' +
+               '<div class="amt">'+fmt(amt)+'원'+(amt ? '<span class="pct">'+budgetPct(amt, budget)+'</span>' : '')+'</div></div>';
+      }).join('');
+    } else {
+      $('#statsTitle').textContent = '결제수단별 누적금액';
+      var byPay = {};
+      list.forEach(function(e){ if (e.pay) byPay[e.pay] = (byPay[e.pay] || 0) + e.amt; });
+      $('#catRows').innerHTML = PAYS.map(function(p){
+        var amt = byPay[p.id] || 0;
+        var sp = total ? (amt / total * 100) : 0;
+        var pctStr = amt && total ? ((sp >= 10 ? Math.round(sp) : Math.round(sp * 10) / 10) + '%') : '';
+        return '<div class="crow'+(amt ? '' : ' zero')+'"><div class="nm">'+esc(p.name)+'</div>' +
+               '<div class="track"><i class="fill" style="--c:var(--key);width:'+Math.min(100, sp).toFixed(1)+'%"></i></div>' +
+               '<div class="amt">'+fmt(amt)+'원'+(pctStr ? '<span class="pct">'+pctStr+'</span>' : '')+'</div></div>';
+      }).join('');
+    }
 
     var stops = []; var acc = 0;
     CATS.forEach(function(c){
@@ -724,6 +750,13 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     document.querySelector('main').classList.toggle('no-scroll', name === 'add');
     document.querySelector('main').scrollTop = 0;
   }
+  Array.prototype.forEach.call(document.querySelectorAll('.segbtn'), function(b){
+    b.addEventListener('click', function(){
+      statsMode = b.dataset.mode;
+      Array.prototype.forEach.call(document.querySelectorAll('.segbtn'), function(x){ x.classList.toggle('on', x === b); });
+      renderStats();
+    });
+  });
   Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
     b.addEventListener('click', function(){ switchTab(b.dataset.tab); });
   });
