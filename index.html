@@ -542,6 +542,68 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     var v = localStorage.getItem('budget:'+cs);
     return v === null ? DEFAULT_BUDGET : Number(v);
   }
+  function allBudgets(){
+    var out = {};
+    for (var i=0;i<localStorage.length;i++){
+      var k = localStorage.key(i);
+      if (k && k.indexOf('budget:')===0) out[k.slice(7)] = Number(localStorage.getItem(k));
+    }
+    return out;
+  }
+
+  // ---- IndexedDB backup + persist ----
+  var idbReady = null;
+  function openIDB(){
+    if (idbReady) return idbReady;
+    idbReady = new Promise(function(resolve){
+      if (!('indexedDB' in window)) return resolve(null);
+      try {
+        var req = indexedDB.open('ledger_backup', 1);
+        req.onupgradeneeded = function(){ req.result.createObjectStore('kv'); };
+        req.onsuccess = function(){ resolve(req.result); };
+        req.onerror = function(){ resolve(null); };
+      } catch(e){ resolve(null); }
+    });
+    return idbReady;
+  }
+  function syncIDB(){
+    openIDB().then(function(db){
+      if (!db) return;
+      try {
+        var tx = db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put({ entries: entries, budgets: allBudgets() }, 'snapshot');
+      } catch(e){}
+    });
+  }
+  function hydrateFromIDB(){
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(function(){});
+    }
+    openIDB().then(function(db){
+      if (!db) return;
+      try {
+        var tx = db.transaction('kv', 'readonly');
+        var req = tx.objectStore('kv').get('snapshot');
+        req.onsuccess = function(){
+          var snap = req.result;
+          if (!snap) { if (entries.length) syncIDB(); return; }
+          if (entries.length === 0 && Array.isArray(snap.entries) && snap.entries.length > 0){
+            snap.entries.forEach(function(e){ saveEntry(e); });
+            if (snap.budgets){
+              Object.keys(snap.budgets).forEach(function(cs){
+                localStorage.setItem('budget:' + cs, String(snap.budgets[cs]));
+              });
+            }
+            loadEntries();
+            renderAll();
+            toast('백업에서 기록을 복구했어요');
+          } else {
+            syncIDB();
+          }
+        };
+      } catch(e){}
+    });
+  }
   function cycleEntries(cs){
     var nx = shiftCycle(cs, 1);
     return entries.filter(function(e){ return e.date >= cs && e.date < nx; });
@@ -834,6 +896,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     };
     saveEntry(e);
     entries.push(e);
+    syncIDB();
     selectedDay = d;
     cycleStart = cycleStartOf(d);
     amtInput.value = ''; memoInput.value = '';
@@ -877,6 +940,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     e.memo = eMemo.value.trim();
     e.date = eDate.value || e.date;
     saveEntry(e);
+    syncIDB();
     closeSheets();
     renderAll();
     toast('고쳤어요');
@@ -886,6 +950,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     if (!editingId){ closeSheets(); return; }
     removeEntry(editingId);
     entries = entries.filter(function(e){ return e.id !== editingId; });
+    syncIDB();
     editingId = null;
     closeSheets();
     renderAll();
@@ -904,12 +969,14 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
   $('#budSave').addEventListener('click', function(){
     var v = readAmt(bAmt);
     if (v > 0){ localStorage.setItem('budget:' + cycleStart, String(v)); } else { localStorage.removeItem('budget:' + cycleStart); }
+    syncIDB();
     closeSheets();
     renderStats();
     toast('예산을 저장했어요');
   });
   $('#budClear').addEventListener('click', function(){
     localStorage.removeItem('budget:' + cycleStart);
+    syncIDB();
     closeSheets();
     renderStats();
     toast('기본 예산으로 되돌렸어요');
@@ -943,6 +1010,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     updateAddBtn();
   });
   loadEntries();
+  hydrateFromIDB();
   renderAll();
   updateAddBtn();
 
