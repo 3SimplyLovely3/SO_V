@@ -105,6 +105,8 @@ svg{display:block;}
 .chip .dot{width:7px; height:7px; border-radius:50%; background:var(--c); flex:none;}
 .chip[aria-pressed="true"]{background:color-mix(in srgb, var(--c, #888) 35%, var(--card)); color:color-mix(in srgb, var(--c, #888) 62%, var(--text));}
 .chip[aria-pressed="true"] .dot{outline:2px solid var(--card); outline-offset:1px;}
+.paychips{grid-template-columns:repeat(3, minmax(0,1fr));}
+.paychip[aria-pressed="true"]{background:color-mix(in srgb, var(--key) 12%, var(--card)); color:var(--text); font-weight:700; box-shadow:inset 0 0 0 1.5px var(--key);}
 
 .field{width:100%; min-width:0; max-width:100%; height:48px; border:0; outline:none; border-radius:12px; background:var(--fill); color:var(--text); font:inherit; font-size:16px; padding:0 14px; appearance:none; -webkit-appearance:none;}
 .field::placeholder{color:var(--faint);}
@@ -233,6 +235,8 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
       </div>
       <span class="flabel labelgap">카테고리</span>
       <div class="chips" id="chips" role="group" aria-label="분류"></div>
+      <span class="flabel labelgap">결제수단</span>
+      <div class="chips paychips" id="payChips" role="group" aria-label="결제수단"></div>
       <label class="flabel labelgap" for="memo">상세 내용</label>
       <input class="field" id="memo" autocomplete="off" placeholder="(선택)">
       <button class="btn key wide" id="addBtn" type="button" disabled>기록</button>
@@ -319,6 +323,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     <span>원</span>
   </div>
   <div class="chips" id="eChips" role="group" aria-label="분류"></div>
+  <div class="chips paychips" id="ePayChips" role="group" aria-label="결제수단"></div>
   <input class="field memo" id="eMemo" autocomplete="off" placeholder="상세 내용 (선택)">
   <div style="margin-top:10px"><input class="field" id="eDate" type="date" aria-label="날짜"></div>
   <div class="actions">
@@ -364,7 +369,20 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     { id:'cvs',       name:'편의점',   color:'#A08A4A' },
     { id:'etc',       name:'기타',     color:'#8A9099' }
   ];
+  var PAYS = [
+    { id:'transfer',      name:'계좌이체' },
+    { id:'shinhan_check', name:'신한체카' },
+    { id:'shinhan_card',  name:'신한카드' },
+    { id:'kakao_check',   name:'카카오체카' },
+    { id:'cash',          name:'현금' },
+    { id:'hyundai_card',  name:'현대카드' }
+  ];
   var DEFAULT_BUDGET = 1000000;
+
+  function payName(id){
+    for (var i=0;i<PAYS.length;i++) if (PAYS[i].id===id) return PAYS[i].name;
+    return '';
+  }
 
   function catOf(id){
     for (var i=0;i<CATS.length;i++) if (CATS[i].id===id) return CATS[i];
@@ -428,7 +446,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
   var selectedDay = todayS;
   var entries = [];
   var activeTab = 'add';
-  var editingId = null, editCat = 'etc';
+  var editingId = null, editCat = 'etc', editPay = PAYS[0].id;
   function updateDateText(){
     var s = dateInput.value || todayS;
     var p = s.split('-').map(Number);
@@ -437,6 +455,8 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
   }
   var selectedCat = localStorage.getItem('pref:cat2') || 'etc';
   if (!CATS.some(function(c){ return c.id===selectedCat; })) selectedCat = 'etc';
+  var selectedPay = localStorage.getItem('pref:pay') || PAYS[0].id;
+  if (!PAYS.some(function(p){ return p.id===selectedPay; })) selectedPay = PAYS[0].id;
 
   var amtInput = $('#amt'), memoInput = $('#memo'), dateInput = $('#date'), addBtn = $('#addBtn');
   var eAmt = $('#eAmt'), eMemo = $('#eMemo'), eDate = $('#eDate');
@@ -485,6 +505,17 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
   function paintChips(box, current){
     Array.prototype.forEach.call(box.querySelectorAll('.chip'), function(b){ b.setAttribute('aria-pressed', String(b.dataset.id===current)); });
   }
+  function makePayChips(box, current, onPick){
+    box.innerHTML = '';
+    PAYS.forEach(function(p){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip paychip'; b.dataset.id = p.id;
+      b.setAttribute('aria-pressed', String(p.id===current));
+      b.textContent = p.name;
+      b.addEventListener('click', function(){ onPick(p.id); });
+      box.appendChild(b);
+    });
+  }
 
   // ---- amount fields ----
   function attachAmount(input, onChange){
@@ -499,10 +530,12 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
   // ---- row html ----
   function rowHtml(e){
     var c = catOf(e.cat);
+    var pn = e.pay ? payName(e.pay) : '';
+    var sub = e.memo ? (pn ? c.name + ' · ' + pn : c.name) : pn;
     return '<button class="erow" type="button" data-id="'+esc(e.id)+'">' +
            '<i class="dot" style="--c:'+c.color+'"></i>' +
            '<div class="mid"><div class="t1">'+esc(e.memo || c.name)+'</div>' +
-           (e.memo ? '<div class="t2">'+esc(c.name)+'</div>' : '') + '</div>' +
+           (sub ? '<div class="t2">'+esc(sub)+'</div>' : '') + '</div>' +
            '<div class="amt">'+fmt(e.amt)+'원</div></button>';
   }
 
@@ -714,11 +747,12 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     var d = dateInput.value || ymd(new Date());
     var e = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
-      amt: amt, cat: selectedCat, memo: memoInput.value.trim(), date: d, ts: Date.now()
+      amt: amt, cat: selectedCat, pay: selectedPay, memo: memoInput.value.trim(), date: d, ts: Date.now()
     };
     saveEntry(e);
     entries.push(e);
     localStorage.setItem('pref:cat2', selectedCat);
+    localStorage.setItem('pref:pay', selectedPay);
     selectedDay = d;
     cycleStart = cycleStartOf(d);
     amtInput.value = ''; memoInput.value = '';
@@ -733,11 +767,12 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
   function openEdit(id){
     var e = findEntry(id);
     if (!e) return;
-    editingId = id; editCat = e.cat;
+    editingId = id; editCat = e.cat; editPay = e.pay || selectedPay;
     eAmt.value = fmt(e.amt);
     eMemo.value = e.memo || '';
     eDate.value = e.date;
     makeChips($('#eChips'), e.cat, function(cid){ editCat = cid; paintChips($('#eChips'), editCat); });
+    makePayChips($('#ePayChips'), editPay, function(pid){ editPay = pid; paintChips($('#ePayChips'), editPay); });
     openSheet(editSheet);
   }
   function onListClick(ev){
@@ -754,6 +789,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     if (!amt){ eAmt.focus(); return; }
     e.amt = amt;
     e.cat = editCat;
+    e.pay = editPay;
     e.memo = eMemo.value.trim();
     e.date = eDate.value || e.date;
     saveEntry(e);
@@ -807,6 +843,11 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     selectedCat = cid;
     paintChips($('#chips'), selectedCat);
     localStorage.setItem('pref:cat2', selectedCat);
+  });
+  makePayChips($('#payChips'), selectedPay, function(pid){
+    selectedPay = pid;
+    paintChips($('#payChips'), selectedPay);
+    localStorage.setItem('pref:pay', selectedPay);
   });
   loadEntries();
   renderAll();
