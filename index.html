@@ -124,8 +124,12 @@ svg{display:block;}
 .field{width:100%; min-width:0; max-width:100%; height:48px; border:0; outline:none; border-radius:12px; background:var(--fill); color:var(--text); font:inherit; font-size:16px; padding:0 14px; appearance:none; -webkit-appearance:none;}
 .field::placeholder{color:var(--faint);}
 .field:focus{box-shadow:0 0 0 2px var(--key);}
-.datebox{position:relative; display:flex; align-items:center; justify-content:center; width:100%; height:48px; border-radius:12px; background:var(--fill); color:var(--text); font-size:16px; font-weight:500; margin-top:8px;}
-.datebox input{position:absolute; inset:0; width:100%; height:100%; opacity:0; border:0; margin:0; font-size:16px; cursor:pointer;}
+.datebox{position:relative; display:flex; align-items:center; justify-content:space-between; width:100%; height:48px; border-radius:12px; background:var(--fill); color:var(--text); font-size:16px; font-weight:500; margin-top:8px; padding:0 4px;}
+.datemid{position:relative; flex:1; height:100%; display:flex; align-items:center; justify-content:center; min-width:0;}
+.datemid input{position:absolute; inset:0; width:100%; height:100%; opacity:0; border:0; margin:0; font-size:16px; cursor:pointer;}
+.datebtn{flex:none; width:38px; height:38px; display:grid; place-items:center; border:0; background:transparent; color:var(--quiet); border-radius:8px; cursor:pointer; transition:transform .12s ease-out;}
+.datebtn:active{transform:scale(.9);}
+.datebtn svg{width:16px; height:16px;}
 .datebox:focus-within{box-shadow:0 0 0 2px var(--key);}
 .memo{margin-top:10px;}
 .mt8{margin-top:8px;}
@@ -253,8 +257,12 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     <div class="card">
       <label class="flabel" for="date">날짜</label>
       <div class="datebox">
-        <span id="dateText"></span>
-        <input id="date" type="date" aria-label="날짜">
+        <button class="datebtn" id="datePrev" type="button" aria-label="하루 전"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 6l-7 6 7 6z"/></svg></button>
+        <div class="datemid">
+          <span id="dateText"></span>
+          <input id="date" type="date" aria-label="날짜">
+        </div>
+        <button class="datebtn" id="dateNext" type="button" aria-label="하루 뒤"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 6l7 6-7 6z"/></svg></button>
       </div>
       <label class="flabel labelgap" for="amt">금액</label>
       <div class="amtbox">
@@ -873,6 +881,15 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
   updateDateText();
   dateInput.addEventListener('change', updateDateText);
   dateInput.addEventListener('input', updateDateText);
+  function shiftInputDate(delta){
+    var s = dateInput.value || todayS;
+    var p = s.split('-').map(Number);
+    var dt = new Date(p[0], p[1]-1, p[2] + delta);
+    dateInput.value = ymd(dt);
+    updateDateText();
+  }
+  $('#datePrev').addEventListener('click', function(){ shiftInputDate(-1); });
+  $('#dateNext').addEventListener('click', function(){ shiftInputDate(1); });
   makeChips($('#chips'), selectedCat, function(cid){
     selectedCat = cid;
     paintChips($('#chips'), selectedCat);
