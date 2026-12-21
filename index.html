@@ -112,7 +112,7 @@ svg{display:block;}
   transition:transform .12s ease-out, background-color .15s ease-out, color .15s ease-out;
 }
 .chip:active{transform:scale(.97);}
-.chip .dot{width:6px; height:6px; border-radius:50%; background:var(--c); flex:none;}
+.chip .dot{display:none;}
 #chips .chip:nth-child(5n), #eChips .chip:nth-child(5n){border-right:0;}
 #chips .chip:nth-child(n+11), #eChips .chip:nth-child(n+11){border-bottom:0;}
 .chip[aria-pressed="true"]{background:color-mix(in srgb, var(--c, #888) 22%, var(--card)); color:color-mix(in srgb, var(--c, #888) 68%, var(--text)); font-weight:700;}
