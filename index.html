@@ -90,6 +90,10 @@ svg{display:block;}
 .day{appearance:none; -webkit-appearance:none; border:0; background:transparent; padding:5px 0 4px; min-height:56px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2px; cursor:pointer; color:var(--text); transition:transform .12s ease-out;}
 .day:active{transform:scale(.95);}
 .day.blank{visibility:hidden; pointer-events:none;}
+.wkbar{grid-column:1 / -1; display:flex; justify-content:space-between; align-items:center; padding:4px 10px; margin:0 2px 6px; background:#F6F5FA; border-radius:7px; font-size:11px; color:#8B8E99;}
+.wkbar b{color:#A78BFA; font-weight:700; font-variant-numeric:tabular-nums;}
+.wkbar.zero{background:#F8F8FA;}
+.wkbar.zero b{color:#C5C8D0; font-weight:500;}
 .day .dn{width:26px; height:26px; line-height:26px; text-align:center; font-size:13px; font-weight:600; border-radius:999px;}
 .day .da{font-size:9.5px; font-weight:600; color:var(--quiet); letter-spacing:-.04em; line-height:1.1; min-height:11px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .day .da.st{overflow:visible; min-height:0; flex:1; display:flex; align-items:center; justify-content:center;}
@@ -725,6 +729,12 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     var html = '';
     var lead = (cur.getDay() + 6) % 7;
     for (var i=0;i<lead;i++) html += '<div class="day blank"></div>';
+    function shortMD(s){ var q = s.split('-'); return (+q[1]) + '.' + (+q[2]); }
+    function wkBarHtml(idx, ws, we, sum){
+      var rng = ws === we ? shortMD(ws) : shortMD(ws) + '–' + shortMD(we);
+      return '<div class="wkbar' + (sum ? '' : ' zero') + '"><span>' + idx + '주차 · ' + rng + '</span><b>' + (sum ? fmt(sum) + '원' : '-') + '</b></div>';
+    }
+    var wkCol = lead, wkIdx = 1, wkStart = '', wkEnd = '', wkSum = 0;
     while (ymd(cur) <= endS){
       var ds = ymd(cur), dow = cur.getDay();
       var cls = 'day' + (ds===selectedDay?' sel':'') + (ds===todayS?' today':'') + (dow===0?' sun':'') + (dow===6?' sat':'');
@@ -733,7 +743,19 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
       var daCls = nospend ? 'da st' : 'da';
       var daIn = amt ? esc(fmt(amt)) : (nospend ? '<span class="stm">무지출</span>' : '');
       html += '<button class="'+cls+'" type="button" data-d="'+ds+'"><span class="dn">'+cur.getDate()+'</span><span class="'+daCls+'">'+daIn+'</span></button>';
+      if (!wkStart) wkStart = ds;
+      wkEnd = ds;
+      wkSum += (amt || 0);
+      wkCol++;
+      if (wkCol === 7){
+        html += wkBarHtml(wkIdx, wkStart, wkEnd, wkSum);
+        wkIdx++; wkCol = 0; wkStart = ''; wkEnd = ''; wkSum = 0;
+      }
       cur.setDate(cur.getDate()+1);
+    }
+    if (wkStart){
+      for (var t=wkCol; t<7; t++) html += '<div class="day blank"></div>';
+      html += wkBarHtml(wkIdx, wkStart, wkEnd, wkSum);
     }
     $('#calGrid').innerHTML = html;
     renderDayCard();
