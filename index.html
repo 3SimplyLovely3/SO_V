@@ -861,7 +861,12 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
       $('#statsTitle').textContent = '결제수단별 누적금액';
       var byPay = {};
       list.forEach(function(e){ if (e.pay) byPay[e.pay] = (byPay[e.pay] || 0) + e.amt; });
-      $('#catRows').innerHTML = PAYS.map(function(p){
+      var sortedPays = PAYS.slice().sort(function(a, b){
+        var aa = byPay[a.id] || 0, ab = byPay[b.id] || 0;
+        if (aa !== ab) return ab - aa;
+        return PAYS.indexOf(a) - PAYS.indexOf(b);
+      });
+      $('#catRows').innerHTML = sortedPays.map(function(p){
         var amt = byPay[p.id] || 0;
         var sp = total ? (amt / total * 100) : 0;
         var pctStr = amt && total ? ((sp >= 10 ? Math.round(sp) : Math.round(sp * 10) / 10) + '%') : '';
