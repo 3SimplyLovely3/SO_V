@@ -694,7 +694,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     var titles = $all('.cycTitle');
     titles.forEach(function(t){ t.textContent = cycleLabel(cycleStart); });
     var curCycle = cycleStartOf(todayS);
-    $all('.nextBtn').forEach(function(b){ b.disabled = (cycleStart >= curCycle); });
+    $all('.nextBtn').forEach(function(b){ b.disabled = false; });
 
     var totals = {};
     cycleEntries(cycleStart).forEach(function(e){ totals[e.date] = (totals[e.date]||0) + e.amt; });
@@ -891,7 +891,6 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
   function goCycle(n){
     var curCycle = cycleStartOf(todayS);
     var next = shiftCycle(cycleStart, n);
-    if (next > curCycle) return;
     cycleStart = next;
     var p = cycleStart.split('-').map(Number);
     selectedDay = ymd(new Date(p[0], p[1]-1, p[2]));
