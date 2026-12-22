@@ -118,9 +118,9 @@ svg{display:block;}
   transition:transform .12s ease-out, background-color .15s ease-out, color .15s ease-out;
 }
 .chip:active{transform:scale(.97);}
+.chip.blank{pointer-events:none;}
 .chip .dot{display:none;}
 #chips .chip:nth-child(5n), #eChips .chip:nth-child(5n){border-right:0;}
-#chips .chip:nth-child(5n+1):last-child, #eChips .chip:nth-child(5n+1):last-child{border-right:0;}
 #chips .chip:nth-child(n+16), #eChips .chip:nth-child(n+16){border-bottom:0;}
 .chip[aria-pressed="true"]{background:color-mix(in srgb, var(--c, #888) 22%, var(--card)); color:color-mix(in srgb, var(--c, #888) 68%, var(--text)); font-weight:700;}
 .chip[aria-pressed="true"] .dot{outline:2px solid var(--card); outline-offset:1px;}
@@ -661,6 +661,12 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
       b.addEventListener('click', function(){ onPick(c.id); });
       box.appendChild(b);
     });
+    var pad = (5 - (CATS.length % 5)) % 5;
+    for (var i=0;i<pad;i++){
+      var ph = document.createElement('i');
+      ph.className = 'chip blank'; ph.setAttribute('aria-hidden','true');
+      box.appendChild(ph);
+    }
   }
   function paintChips(box, current){
     Array.prototype.forEach.call(box.querySelectorAll('.chip'), function(b){ b.setAttribute('aria-pressed', String(b.dataset.id===current)); });
