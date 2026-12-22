@@ -1104,6 +1104,17 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
   renderAll();
   updateAddBtn();
 
+  // 자정을 넘기면 날짜를 다시 읽어 어제(무지출 도장 등)를 다시 그린다
+  setInterval(function(){
+    var now = ymd(new Date());
+    if (now === todayS) return;
+    var prev = todayS;
+    todayS = now;
+    if (cycleStart === cycleStartOf(prev)) cycleStart = cycleStartOf(now);
+    if (dateInput.value === prev){ dateInput.value = now; updateDateText(); }
+    renderAll();
+  }, 20000);
+
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(function(regs){
       regs.forEach(function(r){ r.unregister(); });
