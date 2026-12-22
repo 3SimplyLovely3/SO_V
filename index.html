@@ -845,7 +845,12 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     list.forEach(function(e){ var c = catOf(e.cat).id; byCat[c] = (byCat[c] || 0) + e.amt; });
     if (statsMode === 'cat'){
       $('#statsTitle').textContent = '카테고리별 누적금액';
-      $('#catRows').innerHTML = CATS.map(function(c){
+      var sortedCats = CATS.slice().sort(function(a, b){
+        var aa = byCat[a.id] || 0, ab = byCat[b.id] || 0;
+        if (aa !== ab) return ab - aa;
+        return CATS.indexOf(a) - CATS.indexOf(b);
+      });
+      $('#catRows').innerHTML = sortedCats.map(function(c){
         var amt = byCat[c.id] || 0;
         var bp = amt / budget * 100;
         return '<div class="crow'+(amt ? '' : ' zero')+'"><div class="nm"><i class="dot" style="--c:'+c.color+'"></i>'+esc(c.name)+'</div>' +
