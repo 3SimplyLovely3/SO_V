@@ -170,6 +170,25 @@ svg{display:block;}
 #view-add .field{height:40px;}
 #view-add .btn.wide{height:44px; margin-top:10px;}
 
+/* standalone (홈 화면 앱) balance: fill taller viewport cleanly */
+html.is-standalone main{padding-top:calc(env(safe-area-inset-top) + 12px);}
+html.is-standalone main.no-scroll{padding-bottom:14px;}
+html.is-standalone #view-add{min-height:100%; justify-content:flex-start; gap:12px;}
+html.is-standalone #view-add .top{padding:2px 0 0;}
+html.is-standalone #view-add .top h1{font-size:23px;}
+html.is-standalone #view-add .card{flex:1; display:flex; flex-direction:column; padding:18px 16px 16px;}
+html.is-standalone #view-add .flabel{font-size:13px;}
+html.is-standalone #view-add .flabel + .field{margin-top:6px;}
+html.is-standalone #view-add .labelgap{margin-top:16px;}
+html.is-standalone #view-add .datebox{height:46px; margin-top:6px;}
+html.is-standalone #view-add .amtbox{margin-top:6px;}
+html.is-standalone #view-add .amtbox input{font-size:24px; padding:10px 0;}
+html.is-standalone #view-add .chips{margin-top:6px;}
+html.is-standalone #view-add .chip{height:43px; font-size:12.5px;}
+html.is-standalone #view-add .field{height:46px;}
+html.is-standalone #view-add .btn.wide{height:50px; margin-top:auto;}
+html.is-standalone .tabbar{padding:8px 8px calc(2px + env(safe-area-inset-bottom));}
+
 /* stats */
 .sechead{font-size:13px; color:var(--quiet); font-weight:600; margin:0 0 6px;}
 .stathead{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;}
@@ -407,7 +426,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
 (function(){
   'use strict';
   var isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-  if (!isStandalone) document.documentElement.classList.add('in-browser');
+  document.documentElement.classList.add(isStandalone ? 'is-standalone' : 'in-browser');
 
   var CATS = [
     { id:'health',    name:'건강',     color:'#5BAA7A' },
