@@ -176,17 +176,18 @@ html.is-standalone main.no-scroll{padding-bottom:14px;}
 html.is-standalone #view-add{min-height:100%; justify-content:flex-start; gap:12px;}
 html.is-standalone #view-add .top{padding:0;}
 html.is-standalone #view-add .top h1{font-size:23px;}
-html.is-standalone #view-add .card{flex:1; display:flex; flex-direction:column; padding:17px 16px 16px;}
-html.is-standalone #view-add .flabel{font-size:13px;}
-html.is-standalone #view-add .flabel + .field{margin-top:6px;}
-html.is-standalone #view-add .labelgap{margin-top:15px;}
-html.is-standalone #view-add .datebox{height:45px; margin-top:6px;}
-html.is-standalone #view-add .amtbox{margin-top:6px;}
-html.is-standalone #view-add .amtbox input{font-size:24px; padding:10px 0;}
-html.is-standalone #view-add .chips{margin-top:6px;}
-html.is-standalone #view-add .chip{height:41px; font-size:12.5px;}
-html.is-standalone #view-add .field{height:45px;}
-html.is-standalone #view-add .btn.wide{height:48px; margin-top:auto;}
+html.is-standalone #view-add .card{flex:1; display:flex; flex-direction:column; justify-content:space-evenly; padding:0 16px;}
+html.is-standalone #view-add .fgroup{display:flex; flex-direction:column; gap:5px;}
+html.is-standalone #view-add .flabel{font-size:13px; line-height:1.2;}
+html.is-standalone #view-add .flabel + .field{margin-top:0;}
+html.is-standalone #view-add .labelgap{margin-top:0;}
+html.is-standalone #view-add .datebox{height:44px; margin-top:0;}
+html.is-standalone #view-add .amtbox{margin-top:0;}
+html.is-standalone #view-add .amtbox input{font-size:23px; padding:9px 0;}
+html.is-standalone #view-add .chips{margin-top:0;}
+html.is-standalone #view-add .chip{height:39px; font-size:12.5px;}
+html.is-standalone #view-add .field{height:44px;}
+html.is-standalone #view-add .btn.wide{height:48px; margin-top:0;}
 html.is-standalone .tabbar{padding:8px 8px calc(2px + env(safe-area-inset-bottom));}
 
 /* stats */
@@ -286,26 +287,36 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
   <section class="view" id="view-add">
     <div class="top center"><h1>오늘의 소비기록</h1></div>
     <div class="card">
-      <label class="flabel" for="date">날짜</label>
-      <div class="datebox">
-        <button class="datebtn" id="datePrev" type="button" aria-label="하루 전"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 6l-7 6 7 6z"/></svg></button>
-        <div class="datemid">
-          <span id="dateText"></span>
-          <input id="date" type="date" aria-label="날짜">
+      <div class="fgroup">
+        <label class="flabel" for="date">날짜</label>
+        <div class="datebox">
+          <button class="datebtn" id="datePrev" type="button" aria-label="하루 전"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 6l-7 6 7 6z"/></svg></button>
+          <div class="datemid">
+            <span id="dateText"></span>
+            <input id="date" type="date" aria-label="날짜">
+          </div>
+          <button class="datebtn" id="dateNext" type="button" aria-label="하루 뒤"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 6l7 6-7 6z"/></svg></button>
         </div>
-        <button class="datebtn" id="dateNext" type="button" aria-label="하루 뒤"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 6l7 6-7 6z"/></svg></button>
       </div>
-      <label class="flabel labelgap" for="amt">금액</label>
-      <div class="amtbox">
-        <input id="amt" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="금액">
-        <span>원</span>
+      <div class="fgroup">
+        <label class="flabel labelgap" for="amt">금액</label>
+        <div class="amtbox">
+          <input id="amt" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="금액">
+          <span>원</span>
+        </div>
       </div>
-      <span class="flabel labelgap">카테고리</span>
-      <div class="chips" id="chips" role="group" aria-label="분류"></div>
-      <span class="flabel labelgap">결제수단</span>
-      <div class="chips paychips" id="payChips" role="group" aria-label="결제수단"></div>
-      <label class="flabel labelgap" for="memo">상세 내용</label>
-      <input class="field" id="memo" autocomplete="off" placeholder="(선택)">
+      <div class="fgroup">
+        <span class="flabel labelgap">카테고리</span>
+        <div class="chips" id="chips" role="group" aria-label="분류"></div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel labelgap">결제수단</span>
+        <div class="chips paychips" id="payChips" role="group" aria-label="결제수단"></div>
+      </div>
+      <div class="fgroup">
+        <label class="flabel labelgap" for="memo">상세 내용</label>
+        <input class="field" id="memo" autocomplete="off" placeholder="(선택)">
+      </div>
       <button class="btn key wide" id="addBtn" type="button" disabled>기록</button>
     </div>
   </section>
