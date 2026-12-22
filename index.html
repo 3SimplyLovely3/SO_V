@@ -358,7 +358,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     </div>
     <div class="card" id="statsCard">
       <div class="stathead">
-        <div class="sechead" id="statsTitle" style="margin:0;">분류별 누적금액</div>
+        <div class="sechead" id="statsTitle" style="margin:0;">카테고리별 누적금액</div>
         <div class="seg" role="group" aria-label="통계 기준">
           <button class="segbtn on" type="button" data-mode="cat">카테고리</button>
           <button class="segbtn" type="button" data-mode="pay">결제수단</button>
@@ -788,7 +788,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     var byCat = {};
     list.forEach(function(e){ var c = catOf(e.cat).id; byCat[c] = (byCat[c] || 0) + e.amt; });
     if (statsMode === 'cat'){
-      $('#statsTitle').textContent = '분류별 누적금액';
+      $('#statsTitle').textContent = '카테고리별 누적금액';
       $('#catRows').innerHTML = CATS.map(function(c){
         var amt = byCat[c.id] || 0;
         var bp = amt / budget * 100;
