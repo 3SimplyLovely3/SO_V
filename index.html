@@ -235,6 +235,14 @@ html.is-standalone .tabbar{padding:8px 8px calc(2px + env(safe-area-inset-bottom
 .empty{padding:18px 0 8px; color:var(--quiet); font-size:14px; line-height:1.6; text-align:center;}
 .empty.small{padding:10px 0 4px; text-align:left; font-size:14px;}
 
+/* log: one box per day */
+#logCard{padding:0; background:transparent; border-radius:0;}
+.lday{background:var(--card); border-radius:16px; padding:10px 16px;}
+.lday + .lday{margin-top:8px;}
+.lday .ldh{display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:13px; font-weight:600; color:var(--quiet); padding:4px 0 2px;}
+.lday.zero{padding:13px 16px;}
+.lday.zero .ldh{padding:0; font-weight:500;}
+
 /* tab bar */
 .tabbar{flex:none; z-index:5; background:var(--card); padding:6px 8px calc(6px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px rgb(0 0 0 / .06);}
 html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));}
@@ -736,18 +744,29 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     $('#logSum').innerHTML = fmt(sum) + '<small>원</small>';
     $('#logCount').textContent = list.length ? list.length + '건' : '기록이 없어요';
     var box = $('#logList');
-    if (!list.length){
-      box.innerHTML = '<div class="empty">이 기간에는 기록이 없어요.<br>입력 탭에서 쓴 돈을 적어 보세요.</div>';
-      return;
-    }
     var days = {};
     list.forEach(function(e){ (days[e.date] = days[e.date] || []).push(e); });
-    var keys = Object.keys(days).sort().reverse();
-    box.innerHTML = keys.map(function(d){
-      var arr = days[d];
-      var s = 0; arr.forEach(function(e){ s += e.amt; });
-      return '<div class="dayhead"><span>'+esc(prettyDay(d))+'</span><span>'+fmt(s)+'원</span></div>' + arr.map(rowHtml).join('');
-    }).join('');
+    var cycEnd = cycleEndOf(cycleStart);
+    if (todayS < cycleStart){
+      box.innerHTML = '<div class="lday"><div class="empty">아직 시작하지 않은 기간이에요.</div></div>';
+      return;
+    }
+    var endD = todayS > cycEnd ? cycEnd : todayS;
+    var p = endD.split('-').map(Number);
+    var cur = new Date(p[0], p[1]-1, p[2]);
+    var html = '';
+    while (ymd(cur) >= cycleStart){
+      var ds = ymd(cur);
+      var arr = days[ds];
+      if (!arr){
+        html += '<div class="lday zero"><div class="ldh"><span>'+esc(prettyDay(ds))+'</span></div></div>';
+      } else {
+        var s = 0; arr.forEach(function(e){ s += e.amt; });
+        html += '<div class="lday"><div class="ldh"><span>'+esc(prettyDay(ds))+'</span><span>'+fmt(s)+'원</span></div>' + arr.map(rowHtml).join('') + '</div>';
+      }
+      cur.setDate(cur.getDate()-1);
+    }
+    box.innerHTML = html;
   }
 
   // ---- stats ----
