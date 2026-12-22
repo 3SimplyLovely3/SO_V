@@ -120,7 +120,8 @@ svg{display:block;}
 .chip:active{transform:scale(.97);}
 .chip .dot{display:none;}
 #chips .chip:nth-child(5n), #eChips .chip:nth-child(5n){border-right:0;}
-#chips .chip:nth-child(n+11), #eChips .chip:nth-child(n+11){border-bottom:0;}
+#chips .chip:nth-child(5n+1):last-child, #eChips .chip:nth-child(5n+1):last-child{border-right:0;}
+#chips .chip:nth-child(n+16), #eChips .chip:nth-child(n+16){border-bottom:0;}
 .chip[aria-pressed="true"]{background:color-mix(in srgb, var(--c, #888) 22%, var(--card)); color:color-mix(in srgb, var(--c, #888) 68%, var(--text)); font-weight:700;}
 .chip[aria-pressed="true"] .dot{outline:2px solid var(--card); outline-offset:1px;}
 .paychips{grid-template-columns:repeat(4, minmax(0,1fr));}
@@ -454,6 +455,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     { id:'dinner',    name:'저녁',     color:'#C4544E' },
     { id:'lunch',     name:'점심',     color:'#E07A3F' },
     { id:'cvs',       name:'편의점',   color:'#A08A4A' },
+    { id:'cafe',      name:'카페',     color:'#6F4E37' },
     { id:'etc',       name:'기타',     color:'#8A9099' }
   ];
   var PAYS = [
