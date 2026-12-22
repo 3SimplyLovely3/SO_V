@@ -859,6 +859,34 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     b.addEventListener('click', function(){ switchTab(b.dataset.tab); });
   });
 
+  // ---- swipe between tabs ----
+  (function(){
+    var TAB_ORDER = ['cal', 'add', 'log', 'stats'];
+    var mainEl = document.querySelector('main');
+    var sx = 0, sy = 0, tracking = false;
+    mainEl.addEventListener('touchstart', function(ev){
+      if (ev.touches.length !== 1) { tracking = false; return; }
+      if (document.querySelector('.sheet.show')) { tracking = false; return; }
+      var t = ev.target;
+      if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) { tracking = false; return; }
+      sx = ev.touches[0].clientX;
+      sy = ev.touches[0].clientY;
+      // Avoid fighting iOS edge back/forward gestures
+      tracking = sx > 20 && sx < window.innerWidth - 20;
+    }, { passive: true });
+    mainEl.addEventListener('touchend', function(ev){
+      if (!tracking || !ev.changedTouches.length) return;
+      tracking = false;
+      var dx = ev.changedTouches[0].clientX - sx;
+      var dy = ev.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+      var idx = TAB_ORDER.indexOf(activeTab);
+      if (idx === -1) return;
+      var next = dx < 0 ? idx + 1 : idx - 1;
+      if (next >= 0 && next < TAB_ORDER.length) switchTab(TAB_ORDER[next]);
+    }, { passive: true });
+  })();
+
   // ---- cycle nav ----
   function goCycle(n){
     var curCycle = cycleStartOf(todayS);
