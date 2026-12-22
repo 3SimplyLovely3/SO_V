@@ -479,6 +479,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     { id:'hyundai_card',  name:'현대카드' }
   ];
   var DEFAULT_BUDGET = 1000000;
+  var TRACK_START = '2026-12-21'; // 가계부를 쓰기 시작한 날(이 날 전 날짜는 무지출 표시 안 함)
 
   function payName(id){
     for (var i=0;i<PAYS.length;i++) if (PAYS[i].id===id) return PAYS[i].name;
@@ -723,13 +724,11 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     var html = '';
     var lead = (cur.getDay() + 6) % 7;
     for (var i=0;i<lead;i++) html += '<div class="day blank"></div>';
-    var firstDate = null;
-    entries.forEach(function(e){ if (!firstDate || e.date < firstDate) firstDate = e.date; });
     while (ymd(cur) <= endS){
       var ds = ymd(cur), dow = cur.getDay();
       var cls = 'day' + (ds===selectedDay?' sel':'') + (ds===todayS?' today':'') + (dow===0?' sun':'') + (dow===6?' sat':'');
       var amt = totals[ds];
-      var nospend = !amt && ds < todayS && firstDate && ds >= firstDate;
+      var nospend = !amt && ds < todayS && ds >= TRACK_START;
       var daCls = nospend ? 'da st' : 'da';
       var daIn = amt ? esc(fmt(amt)) : (nospend ? '<span class="stm">무지출</span>' : '');
       html += '<button class="'+cls+'" type="button" data-d="'+ds+'"><span class="dn">'+cur.getDate()+'</span><span class="'+daCls+'">'+daIn+'</span></button>';
