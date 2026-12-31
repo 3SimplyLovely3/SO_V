@@ -23,14 +23,14 @@
   --ground:#F6F7F9; --card:#FFFFFF; --fill:#F3F4F6;
   --text:#111214; --quiet:#6B7078; --faint:#9AA0A8;
   --key:#000000; --on-key:#FFFFFF;
-  --danger:#D9534F; --sat:#4A82D9;
+  --danger:#D9534F; --sat:#4A82D9; --line:#E5E7EB;
 }
 @media (prefers-color-scheme: dark){
   :root{
     --ground:#101114; --card:#1B1D22; --fill:rgb(255 255 255 / .07);
     --text:#F4F5F7; --quiet:#B6BAC4; --faint:#7E8490;
     --key:#F4F5F7; --on-key:#111214;
-    --danger:#F07A76; --sat:#7FA6EE;
+    --danger:#F07A76; --sat:#7FA6EE; --line:rgb(255 255 255 / .12);
   }
 }
 *{box-sizing:border-box;}
@@ -250,6 +250,18 @@ html.is-standalone .tabbar{padding:8px 8px calc(2px + env(safe-area-inset-bottom
 .lday.zero{padding:13px 16px;}
 .lday.zero .ldh{padding:0; font-weight:500;}
 
+/* log: clear all */
+#clearAllBtn{width:100%; height:46px; border:1px solid var(--line); border-radius:14px; background:var(--fill); color:var(--danger); font-size:14px; font-weight:600; cursor:pointer; transition:transform .12s ease-out;}
+#clearAllBtn:active{transform:scale(.97);}
+#clearAllBtn:disabled{opacity:.45; cursor:default;}
+#clearAllBtn:disabled:active{transform:none;}
+.clearhint{text-align:center; font-size:11.5px; color:var(--quiet); margin-top:8px;}
+#clearSheet .desc{font-size:15px; margin-top:8px; line-height:1.45;}
+#clearSheet .desc strong{font-weight:700;}
+#clearSheet .note{font-size:13px; color:var(--quiet); margin-top:4px; line-height:1.45;}
+#clearSheet .actions{gap:10px;}
+#clearSheet .btn.dangerSolid{background:var(--danger); color:#fff; font-weight:700;}
+
 /* tab bar */
 .tabbar{flex:none; z-index:5; background:var(--card); padding:6px 8px calc(6px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px rgb(0 0 0 / .06);}
 html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));}
@@ -352,6 +364,10 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     <div class="card" id="logCard">
       <div id="logList"></div>
     </div>
+    <div class="card" id="logClearCard" style="padding:14px 16px;">
+      <button id="clearAllBtn" type="button" style="width:100%; height:46px; border:1px solid var(--line); border-radius:14px; background:var(--fill); color:var(--danger); font-size:14px; font-weight:600; cursor:pointer;">기록 전체 삭제 (예산 유지)</button>
+      <div class="clearhint">누르면 확인 창이 한 번 더 열려요</div>
+    </div>
   </section>
 
   <!-- 통계 -->
@@ -445,6 +461,19 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     <button class="btn key" id="budSave" type="button" style="flex:1">저장</button>
   </div>
   <button class="linkbtn" id="budClear" type="button" hidden>기본 예산(1,000,000원)으로 되돌리기</button>
+</div>
+
+<div class="sheet" id="clearSheet" role="dialog" aria-label="소비기록 전체 삭제">
+  <div class="head">
+    <h2>소비기록 전체 삭제</h2>
+    <button class="iconbtn" id="clearClose" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="desc">입력한 소비기록 <strong id="clearCount">0건</strong>을 모두 지울까요?</div>
+  <div class="note">월 예산 설정은 그대로 남고, 지운 기록은 되돌릴 수 없어요.</div>
+  <div class="actions">
+    <button class="btn ghost" id="clearCancel" type="button">취소</button>
+    <button class="btn dangerSolid" id="clearConfirm" type="button">전체 삭제</button>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -567,7 +596,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
   var amtInput = $('#amt'), memoInput = $('#memo'), dateInput = $('#date'), addBtn = $('#addBtn');
   var eAmt = $('#eAmt'), eMemo = $('#eMemo'), eDate = $('#eDate');
   var bAmt = $('#bAmt');
-  var scrim = $('#scrim'), editSheet = $('#editSheet'), budSheet = $('#budSheet');
+  var scrim = $('#scrim'), editSheet = $('#editSheet'), budSheet = $('#budSheet'), clearSheet = $('#clearSheet');
 
   // ---- storage ----
   function loadEntries(){
@@ -897,6 +926,7 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     renderCalendar();
     renderLog();
     renderStats();
+    renderClearBtn();
   }
 
   // ---- tabs ----
@@ -999,10 +1029,14 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     scrim.classList.remove('show');
     editSheet.classList.remove('show');
     budSheet.classList.remove('show');
+    clearSheet.classList.remove('show');
   }
   scrim.addEventListener('click', closeSheets);
   $('#editClose').addEventListener('click', closeSheets);
   $('#budClose').addEventListener('click', closeSheets);
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape' && document.querySelector('.sheet.show')) closeSheets();
+  });
 
   // ---- add ----
   function updateAddBtn(){ addBtn.disabled = !(readAmt(amtInput) > 0 && selectedCat && selectedPay); }
@@ -1103,6 +1137,34 @@ html.in-browser .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom));
     closeSheets();
     renderStats();
     toast('기본 예산으로 되돌렸어요');
+  });
+
+  // ---- clear all entries (budgets kept) ----
+  var clearAllBtn = $('#clearAllBtn');
+  function renderClearBtn(){
+    clearAllBtn.disabled = entries.length === 0;
+  }
+  clearAllBtn.addEventListener('click', function(){
+    if (entries.length === 0){ toast('지울 기록이 없어요'); return; }
+    $('#clearCount').textContent = entries.length + '건';
+    openSheet(clearSheet);
+  });
+  $('#clearClose').addEventListener('click', closeSheets);
+  $('#clearCancel').addEventListener('click', closeSheets);
+  $('#clearConfirm').addEventListener('click', function(){
+    var n = entries.length;
+    if (n === 0){ closeSheets(); return; }
+    var keys = [];
+    for (var i=0;i<localStorage.length;i++){
+      var k = localStorage.key(i);
+      if (k && k.indexOf('entry:') === 0) keys.push(k);
+    }
+    keys.forEach(function(k){ localStorage.removeItem(k); });
+    entries = [];
+    syncIDB();
+    closeSheets();
+    renderAll();
+    toast('소비기록 ' + n + '건을 지웠어요 (예산 유지)');
   });
 
   // ---- init ----
